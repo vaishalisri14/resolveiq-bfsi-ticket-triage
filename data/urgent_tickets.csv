@@ -1,0 +1,3 @@
+ticket_id,message,category,priority,team,sla,response
+1,My card was declined while travelling abroad,Cards,Urgent,Card services team,1 hour,We're sorry your card was declined while travelling. Our card services team is checking this urgently and will contact you within 1 hour.
+4,A payment I did not make appeared on my statement,Fraud concern,Urgent,Fraud team,1 hour,"We're sorry to hear about this payment. We've flagged it for urgent review by our fraud team, who will contact you within 1 hour. Please do not share your PIN or one-time codes with anyone."

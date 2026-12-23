@@ -17,4 +17,7 @@ print("Urgent tickets:")
 urgent = df[df["priority"] == "Urgent"]
 print(urgent[["ticket_id", "category", "team"]])
 
+category_summary = df["category"].value_counts().rename_axis("category").reset_index(name="count")
+category_summary.to_csv("data/category_summary.csv", index=False)
 
+urgent.to_csv("data/urgent_tickets.csv", index=False)
