@@ -45,13 +45,39 @@ def classify_ticket(message):
 
 def main():
     print("ResolveIQ — AI-Assisted BFSI Ticket Triage")
-    with open("data/sample_tickets.csv", newline="", encoding="utf-8") as file:
+    fieldnames = ["ticket_id", "message", "category", "priority", "team", "sla", "response"]
+    total = 0
+    category_counts = {}
+    priority_counts  = {}
+    with open("data/sample_tickets.csv", newline="", encoding="utf-8") as file ,open("data/triaged_tickets.csv", "w", newline="", encoding="utf-8") as output_file:
         reader = csv.DictReader(file)
+        writer = csv.DictWriter(output_file,fieldnames=fieldnames)
+        writer.writeheader()
         for row in reader:
             category = classify_ticket(row["message"])
             rule = TRIAGE_RULES[category]
+            writer.writerow({
+    "ticket_id": row["ticket_id"],
+    "message": row["message"],
+    "category": category,
+    "priority": rule["priority"],
+    "team": rule["team"],
+    "sla": rule["sla"],
+    "response": rule["response"],
+    })
+            total += 1
+            category_counts[category] = category_counts.get(category, 0) + 1
+            priority_counts[rule["priority"]] = priority_counts.get(rule["priority"],0) + 1
             print(row["ticket_id"], "-",row["message"], "-", category,"-",rule["priority"],"-",rule["team"],"-",rule["sla"],"-",
                   rule["response"])
+
+        print ("Total tickets: ",total)
+
+        for name, count in category_counts.items():
+            print(" ", name, "-", count)
+
+        for priority, count in priority_counts.items():
+            print(" ",priority,"-",count)
 
 
 if __name__ == "__main__":

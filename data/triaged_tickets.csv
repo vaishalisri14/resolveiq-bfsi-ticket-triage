@@ -1,0 +1,6 @@
+ticket_id,message,category,priority,team,sla,response
+1,My card was declined while travelling abroad,Cards,Urgent,Card services team,1 hour,We're sorry your card was declined while travelling. Our card services team is checking this urgently and will contact you within 1 hour.
+2,I need to change my loan repayment date,Loans,Normal,Lending support team,1 business day,Thank you for contacting us about your loan repayment date. Our lending support team will review the available options and reply within 1 business day.
+3,I cannot log in to my account,Accounts,High,Digital banking support team,4 hours,We're sorry you cannot log in to your account. Our digital banking support team will help you restore access and will contact you within 4 hours.
+4,A payment I did not make appeared on my statement,Fraud concern,Urgent,Fraud team,1 hour,"We're sorry to hear about this payment. We've flagged it for urgent review by our fraud team, who will contact you within 1 hour. Please do not share your PIN or one-time codes with anyone."
+5,How do I update my address?,Personal info,Low,Account services team,2 business days,Thank you for asking to update your address. Our account services team will confirm the next steps within 2 business days.
