@@ -1,0 +1,31 @@
+message,expected_category
+"A payment I did not make appeared on my statement",Fraud concern
+"Someone used my card without my permission",Fraud concern
+"There is a transaction on my account that I do not recognise",Fraud concern
+"I received an OTP for a purchase I never made",Fraud concern
+"Money was taken from my account by an unknown person",Fraud concern
+"My card was declined while travelling abroad",Cards
+"My plastic was refused at an ATM",Cards
+"I lost my debit card yesterday",Cards
+"The ATM swallowed my card",Cards
+"I need a replacement card because mine is damaged",Cards
+"I need to change my loan repayment date",Loans
+"Can I pay my monthly instalment early",Loans
+"What is the interest rate on my home loan",Loans
+"I want to close my personal loan before the tenure ends",Loans
+"My EMI was debited twice this month",Loans
+"I cannot log in to my account",Accounts
+"I forgot my internet banking password",Accounts
+"My account is locked after too many attempts",Accounts
+"How do I open a savings account",Accounts
+"I need a statement for my account for the last six months",Accounts
+"How do I update my address?",Personal info
+"I changed my mobile number and need to update it",Personal info
+"Please update my email address in your records",Personal info
+"My name is spelled wrongly on my profile",Personal info
+"I moved to a new house and need to change my details",Personal info
+"What are your branch opening hours?",General
+"Do you offer services on weekends",General
+"I want to give feedback about your staff",General
+"Where is the nearest branch to Deira",General
+"Thank you for your help yesterday",General
