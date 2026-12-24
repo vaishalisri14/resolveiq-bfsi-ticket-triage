@@ -1,6 +1,27 @@
 import streamlit as st
-
+import sqlite3
+from datetime import datetime
 from main import TRIAGE_RULES, classify_ticket
+
+def save_ticket(message, category,priority,team,sla, response, created_at):
+    conn = sqlite3.connect("data/resolveiq.db")
+    conn.execute("""create table if not exists submitted_tickets(id integer primary key autoincrement,
+    message text, 
+    category text,
+    priority text,
+    team text,
+    sla text, 
+    response text,
+    created_at text
+    ) """)
+
+    conn.execute(
+        "INSERT INTO submitted_tickets (message, category, priority, team, sla, response, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (message, category, priority, team, sla, response, created_at)
+    )
+
+    conn.commit()
+    conn.close()
 
 st.title("ResolveIQ — AI-Assisted BFSI Ticket Triage")
 st.write("Paste a customer message and click Triage ticket.")
@@ -11,6 +32,8 @@ if st.button("Triage ticket"):
     if message.strip():
         category = classify_ticket(message)
         rule = TRIAGE_RULES[category]
+        save_ticket(message,category,rule["priority"],rule["team"],rule["sla"],rule["response"],datetime.now().isoformat())
+        st.success("Ticket saved.")
         st.write(f"Category: {category}")
         st.write(f"Priority: {rule['priority']}")
         st.write(f"Team: {rule['team']}")
@@ -18,3 +41,4 @@ if st.button("Triage ticket"):
         st.write(f"Response: {rule['response']}")
     else:
         st.warning("Please enter a customer message first.")
+
