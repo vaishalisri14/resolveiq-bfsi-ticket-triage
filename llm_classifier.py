@@ -18,8 +18,26 @@ headers = {
 
 
 def classify_with_llm(message):
-    prompt = f"""Classify this banking customer message into exactly one category:
-    Fraud concern, Cards, Loans, Accounts, Personal info, General.
+    prompt = f"""Classify this banking customer message into exactly one category.
+
+    Categories and meanings:
+    - Fraud concern: unauthorised transactions, unknown debits, someone else using the customer's money or card, suspicious OTP/purchase.
+    - Cards: card declined, lost, damaged, swallowed/kept by ATM, replacement card, card not working.
+    - Loans: loan repayment, EMI, instalment, interest rate, home/personal loan payment difficulty, extra time to pay.
+    - Accounts: login problems, password, locked account, opening account, account statement.
+    - Personal info: updating address, mobile number, email, name spelling, personal details.
+    - General: branch hours, feedback, thanks, anything not matching above.
+
+    Examples:
+    Message: The ATM kept my card
+    Category: Cards
+
+    Message: I need more time to pay my monthly instalment
+    Category: Loans
+
+    Message: A debit appeared that I never authorised
+    Category: Fraud concern
+
     Reply with only the category name, nothing else.
 
     Message: {message}"""

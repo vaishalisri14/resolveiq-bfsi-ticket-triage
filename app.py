@@ -3,6 +3,7 @@ import sqlite3
 from datetime import datetime
 import pandas as pd
 from main import TRIAGE_RULES, classify_ticket
+from llm_classifier import classify_with_llm
 
 def save_ticket(message, category,priority,team,sla, response, created_at):
     conn = sqlite3.connect("data/resolveiq.db")
@@ -44,13 +45,20 @@ def load_recent_tickets():
 st.title("ResolveIQ — AI-Assisted BFSI Ticket Triage")
 st.write("Paste a customer message and click Triage ticket.")
 
+method = st.radio("Classification method", ["Keyword rules", "Gemini AI"])
+
 message = st.text_area("Customer message")
 
 if st.button("Triage ticket"):
     if message.strip():
-        category = classify_ticket(message)
+        if method == "Gemini AI":
+            with st.spinner("Asking Gemini..."):
+                category = classify_with_llm(message)
+        else:
+            category = classify_ticket(message)
+
         rule = TRIAGE_RULES[category]
-        save_ticket(message,category,rule["priority"],rule["team"],rule["sla"],rule["response"],datetime.now().isoformat())
+        save_ticket(message, category, rule["priority"], rule["team"], rule["sla"], rule["response"], datetime.now().isoformat())
         st.success("Ticket saved.")
         st.write(f"Category: {category}")
         st.write(f"Priority: {rule['priority']}")
