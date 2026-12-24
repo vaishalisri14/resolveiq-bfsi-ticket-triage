@@ -1,79 +1,84 @@
-# ResolveIQ — AI-Assisted BFSI Ticket Triage
-
-**Workflow Automation · Built with Python**
-
-ResolveIQ is a learning project that triages synthetic banking support tickets. It classifies each customer message by category, assigns a priority, owning team and SLA, drafts a first response for human review, and stores and reports the results.
-
-> Synthetic data only — no real customer data is used. A human always approves the final reply before anything is sent.
-
-## What it does
-
-For each ticket, ResolveIQ:
-
-1. **Classifies** the message into a category using keyword rules: Fraud concern, Cards, Loans, Accounts, Personal info, or General. Fraud is checked first, so a possible unauthorised payment always wins over other keywords.
-2. **Assigns** a priority, team and SLA — for example, Fraud concern → Urgent → Fraud team → 1 hour.
-3. **Drafts** a safe first response that acknowledges the customer, names the team handling it and gives the SLA timeframe, without promising an outcome.
-4. **Stores and reports** the result — CSV files, SQLite database, summary reports and an ETL export.
-
-Example: *"A payment I did not make appeared on my statement"* → **Fraud concern, Urgent, Fraud team, 1 hour**, with a draft reply that includes a reminder never to share a PIN or one-time codes.
-
-## v3 — App version
-
-- **Streamlit web app** (`app.py`): type a customer message in the browser, click **Triage ticket**, and see category, priority, team, SLA and draft response. Empty submissions show a warning instead of a misleading result.
-- **Database storage**: every submitted ticket is saved to the `submitted_tickets` table in SQLite (`data/resolveiq.db`) with a timestamp, using parameterised queries (`?` placeholders) to prevent SQL injection.
-- **Recent tickets table**: the app shows the last 10 saved tickets, newest first, loaded with pandas `read_sql` and displayed with `st.dataframe`.
-- **ETL export** (`etl.py`): extracts submitted tickets from SQLite, transforms them with pandas (message cleaning, `is_urgent` flag, `submitted_date`), and loads `data/submitted_tickets_export.csv` with a category summary.
-- **Docker**: `Dockerfile` (Python 3.10 slim, dependency layer caching, Streamlit on port 8501) and `.dockerignore` package the app to run identically anywhere.
-
-## v2 — Data skills
-
-- **pandas analysis** (`analysis.py`): loads triaged tickets into a DataFrame, counts by category/priority/team with `value_counts()`, filters Urgent tickets.
-- **Saved reports**: `data/category_summary.csv` and `data/urgent_tickets.csv`.
-- **SQL practice** (`sql_practice.py`): SQLite database with `GROUP BY` counts and a `WHERE` filter for Urgent tickets, validated against the pandas analysis.
-- **API practice** (`api_practice.py`): calls GitHub's public API with `requests`, checks the status code, and handles unreachable-API errors with `try`/`except`.
-- **Tests** (`test_main.py`): 7 pytest tests covering every category, the General fallback, and the fraud-wins-over-card edge case.
-
-## How to run
-
-Requires Python 3.10+.
-
-```powershell
+ResolveIQ — AI-Assisted BFSI Ticket Triage
+Workflow Automation · Built with Python
+ResolveIQ classifies synthetic banking support tickets, assigns priority, team and SLA, drafts a first response for human review, and stores submitted tickets in SQLite. It offers two classification methods in a Streamlit web app: keyword rules and Google Gemini LLM, with measured accuracy on a labelled evaluation set.
+Synthetic data only. No real customer data is used. Draft responses require human approval before sending.
+Measured accuracy
+Evaluation set: 30 labelled synthetic tickets, 5 per category (data/eval_tickets.csv), deliberately including varied wording and synonyms.
+Method
+Correct
+Accuracy
+Keyword rules (evaluate.py)
+19/30
+63.3%
+Google Gemini LLM (evaluate_llm.py)
+30/30
+100%
+100% is on this small synthetic evaluation set, not a real-world production claim. The LLM prompt includes category definitions and examples; output is validated against the six allowed categories, with keyword-rule fallback if the API fails or is rate-limited after retries.
+Categories and routing
+Category
+Priority
+Team
+SLA
+Fraud concern
+Urgent
+Fraud team
+1 hour
+Cards
+Urgent
+Card services team
+1 hour
+Loans
+Normal
+Lending support team
+1 business day
+Accounts
+High
+Digital banking support team
+4 hours
+Personal info
+Low
+Account services team
+2 business days
+General
+Normal
+General support team
+1 business day
+The classifier only chooses the category. Priority, team, SLA and draft response come from deterministic routing rules.
+Features
+v1: CSV ticket classification with keyword rules, priority/team/SLA routing, draft responses, results CSV and summary counts.
+v2: pandas analysis and saved reports, SQLite/SQL queries, GitHub API practice with error handling, pytest tests for classification rules.
+v3: Streamlit web app, SQLite storage of submitted tickets, recent-tickets table, ETL export to CSV, Dockerfile.
+v4: Labelled evaluation dataset and baseline measurement, Google Gemini LLM classifier via REST API, prompt engineering with definitions/examples, validation and rule fallback, rate-limit retry, method selector in the Streamlit app, measured accuracy comparison.
+Run locally
+Requirements: Python 3.10+.
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+For Gemini AI classification, create a free API key in Google AI Studio and store it in a local .env file (never commit it):
+GEMINI_API_KEY=your_key_here
+Run the web app:
 streamlit run app.py
-```
-
-Then open `http://localhost:8501` in your browser.
-
+Open http://localhost:8501, choose Keyword rules or Gemini AI, paste a customer message and click Triage ticket.
 Other scripts:
-
-```powershell
 python main.py
 python analysis.py
 python sql_practice.py
 python api_practice.py
+python evaluate.py
+python evaluate_llm.py
 python etl.py
 pytest
-```
-
-### Run with Docker
-
-```powershell
+Note: evaluate_llm.py calls the Gemini API once per evaluation ticket and pauses between calls to respect free-tier rate limits.
+Docker
 docker build -t resolveiq .
 docker run -p 8501:8501 resolveiq
-```
-
-Then open `http://localhost:8501` in your browser.
-
-## Roadmap
-
-- ✅ **v1 — Python foundations:** CSV reading, keyword classification, priority/team/SLA routing, draft responses, results CSV and summary.
-- ✅ **v2 — Data skills:** pandas analysis and reports, SQL with SQLite, public API calls with error handling, pytest tests.
-- ✅ **v3 — App version:** Streamlit interface, database storage, recent tickets, ETL export, Dockerfile.
-- **v4 — AI version:** LLM classification, RAG over sample policy documents, labelled test set, measured accuracy compared with the rules.
-- **Capstone — AI agent:** tools for classify/policy lookup/drafting, human approval before sending, logging for review.
-
-## About the author
-
-Vaishali Sri — 5 years of Appian experience in the BFSI domain, building Python, data and AI skills through this project on the path from workflow automation toward AI-assisted operations.
+Open http://localhost:8501. For Gemini classification inside Docker, pass the key as an environment variable rather than baking it into the image.
+Roadmap
+v1 — Rule-based CSV triage
+v2 — pandas, SQL, APIs, tests
+v3 — Streamlit app, database, ETL, Docker
+v4 — Gemini LLM classification with measured accuracy
+RAG policy lookup to ground draft responses
+AI agent capstone with tools, logging and human approval
+Author
+Vaishali Sri — 5 years of Appian experience in BFSI workflow automation, building Python and AI engineering skills through hands-on projects.
